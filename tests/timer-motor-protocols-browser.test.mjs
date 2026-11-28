@@ -20,16 +20,19 @@ test('actual timer selectors and Motors summary: mapping, independence, reset, o
     try {
         const fileUrl=p=>pathToFileURL(join(root,p)).href;
         const module=fs.readFileSync(join(root,'js/timerMotorProtocols.js'),'utf8').replace(/^export /gm,'');
-        const funcs=['buildTimerGroups','buildTimerSelectHtml','renderOutputTable','renderTimerProtocols','renderMixerTimerColors'].map(n=>extractFunction('tabs/mixer.js',n)).join('\n')+'\n'+extractFunction('tabs/outputs.js','renderTimerProtocolSummary');
+        const funcs=['buildTimerGroups','buildTimerSelectHtml','renderOutputTable','renderTimerProtocols','renderMixerTimerColors','renderOutputCapacityWarning','validateOutputCapacity'].map(n=>extractFunction('tabs/mixer.js',n)).join('\n')+'\n'+extractFunction('tabs/outputs.js','renderTimerProtocolSummary');
         const mixerHtml=fs.readFileSync(join(root,'tabs/mixer.html'),'utf8');
         const outputsHtml=fs.readFileSync(join(root,'tabs/outputs.html'),'utf8');
         const locale=fs.readFileSync(join(root,'locale/ru/messages.json'),'utf8');
         const script=`${module}\n${funcs}
-        const translations=${locale};const i18n={getMessage:k=>translations[k]?.message||k};
+        const translations=${locale};const i18n={getMessage:(k,args=[])=>{let text=translations[k]?.message||k;args.forEach((v,i)=>text=text.replace('$'+(i+1),v));return text;}};
         const timers=[2,2,4,4,4,4,3,3,3,3,11,11,0,1,7];
         const map=['Servo 1','Servo 2','Motor 1','Motor 2','Motor 3','Motor 4','Servo 3','Servo 4','Servo 5','Servo 6','Servo 7','Servo 8','LED','Beeper','Motor 5'];
         const modes={4:1,7:1};
         const FC={ADVANCED_CONFIG:{motorPwmProtocol:5},MIXER_CONFIG:{platformType:0},TIMER_MOTOR_PROTOCOLS:Array.from({length:17},(_,timer)=>({timer,configured:timer===7?0:255,effective:timer===7?0:5})),TIMER_PROTOCOL_CAPABILITIES:Array.from({length:17},(_,timer)=>({timer,mask:[4,7].includes(timer)?113:1})),OUTPUT_MAPPING:{getOutputCount:()=>timers.length,getTimerId:i=>timers[i],getOutputTimerColor:i=>({2:'#e9c46a',4:'#e76f51',3:'#f4a261',11:'#ffc300',0:'#8ecae6',1:'#2a9d8f',7:'#ef476f'}[timers[i]]),getUsedTimerIds:()=>[...new Set(timers)].map(String),getTimerOverride:t=>modes[t]||0,isTimerDefaultLed:t=>t===0,isTimerDefaultBeeper:t=>t===1,isLedPin:i=>i===12,isBeeperPin:i=>i===13,hasDirectAssignment:()=>true,getOutputTableDirect:()=>map,TIMER_OUTPUT_MODE_AUTO:0,TIMER_OUTPUT_MODE_MOTORS:1}};
+        let capacityApiSupported=false,capacityReply=null,nextCount=0;
+        const mixerTab={},GUI={active_tab:mixerTab,log(){}};
+        const mspHelper={loadOutputCapacity(done){FC.OUTPUT_CAPACITY=capacityReply;done();}};
         const PLATFORM={MULTIROTOR:0,TRICOPTER:3};const results=[];
         function check(ok,label){results.push({ok,label});if(!ok)throw Error(label)}
         try {
@@ -74,6 +77,14 @@ test('actual timer selectors and Motors summary: mapping, independence, reset, o
             check($('#esc-protocols').css('display')!=='none','uniform protocols restore global selector');
             map.fill('-');FC.TIMER_MOTOR_PROTOCOLS[7].configured=0;renderTimerProtocolSummary();
             check($('#timer-protocol-mode').text()==='MIXED'&&$('#esc-protocols').css('display')==='none','explicit MOTORS groups determine MIXED even without motor rules');
+            capacityReply=parseOutputCapacity(new DataView(Uint8Array.from([1,6,6,3,2,2]).buffer));FC.OUTPUT_CAPACITY=capacityReply;
+            renderOutputCapacityWarning();
+            check($('#mixer-output-capacity-error').css('display')!=='none'&&$('#mixer-output-capacity-error').text().includes('сервовыходов: 3'),'visible error explains demand from both profiles');
+            validateOutputCapacity(()=>nextCount++);check(nextCount===0,'shortage blocks save continuation before EEPROM');
+            capacityReply=parseOutputCapacity(new DataView(Uint8Array.from([1,6,6,2,2,2]).buffer));
+            validateOutputCapacity(()=>nextCount++);check(nextCount===1&&$('#mixer-output-capacity-error').css('display')==='none','corrected configuration clears warning and can save');
+            capacityReply=null;validateOutputCapacity(()=>nextCount++);check(nextCount===1,'lost supported response blocks unverified save');
+            capacityApiSupported=false;validateOutputCapacity(()=>nextCount++);check(nextCount===2,'old firmware keeps legacy save path');
             FC.TIMER_MOTOR_PROTOCOLS=null;FC.TIMER_PROTOCOL_CAPABILITIES=null;renderTimerProtocols(map);
             check(document.querySelectorAll('#timer-protocol-row').length===0,'unsupported firmware hides new row');
             document.body.dataset.result='PASS';

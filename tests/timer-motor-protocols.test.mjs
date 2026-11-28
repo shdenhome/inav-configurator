@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import {parseTimerProtocols,encodeTimerProtocols,effectiveTimerProtocol,summarizeTimerProtocols} from '../js/timerMotorProtocols.js';
+import {parseOutputCapacity,parseTimerProtocols,encodeTimerProtocols,effectiveTimerProtocol,summarizeTimerProtocols} from '../js/timerMotorProtocols.js';
 const view = (...bytes) => new DataView(Uint8Array.from(bytes).buffer);
 
 test('timer protocol API v1 preserves explicit STANDARD zero and inherited real protocol values', () => {
@@ -103,4 +103,12 @@ test('actual MSP setter is legacy no-op, but invalid local config halts before E
     assert.equal(old.sent.length,0);assert.equal(old.continued(),1);
     const invalid=createHarness();invalid.FC.TIMER_MOTOR_PROTOCOLS=[{timer:0,configured:7}];
     invalid.self.sendTimerMotorProtocols(invalid.next);assert.equal(invalid.sent.length,0);assert.equal(invalid.continued(),0);assert.equal(invalid.logs.length,1);
+});
+
+test('output capacity validates exact framing and motor/servo shortages independently',()=>{
+ for(const bytes of [[],[1],[2,0,0,0,0,0],[1,1,1,1,1],[1,1,1,1,1,1,0]]) assert.equal(parseOutputCapacity(view(...bytes)),null);
+ assert.equal(parseOutputCapacity(view(1,6,6,2,2,2)).invalid,false);
+ assert.equal(parseOutputCapacity(view(1,6,6,3,2,2)).invalid,true);
+ assert.equal(parseOutputCapacity(view(1,7,6,2,2,2)).invalid,true);
+ assert.equal(parseOutputCapacity(view(1,6,6,8,2,16)).invalid,false); // SBUS capacity differs from physical PWM pads
 });

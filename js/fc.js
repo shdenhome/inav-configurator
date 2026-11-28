@@ -83,6 +83,7 @@ var FC = {
     DEBUG_TRACE: null,
     MIXER_CONFIG: null,
     BATTERY_CONFIG: null,
+    OUTPUT_CAPACITY: null,
     OUTPUT_MAPPING: null,
     TIMER_MOTOR_PROTOCOLS: null,
     TIMER_PROTOCOL_CAPABILITIES: null,
@@ -703,6 +704,7 @@ var FC = {
 
         this.RXFAIL_CONFIG = [];
 
+        this.OUTPUT_CAPACITY = null;
         this.OUTPUT_MAPPING = new OutputMappingCollection();
         this.TIMER_MOTOR_PROTOCOLS = null;
         this.TIMER_PROTOCOL_CAPABILITIES = null;

@@ -48,6 +48,7 @@ mixerTab.initialize = function (callback, scrollPosition) {
         mspHelper.loadOutputMappingExt,
         mspHelper.loadTimerOutputModes,
         mspHelper.loadTimerMotorProtocols,
+        mspHelper.loadOutputCapacity,
         mspHelper.loadLogicConditions,
         mspHelper.loadEzTune,
     ]);
@@ -60,10 +61,39 @@ mixerTab.initialize = function (callback, scrollPosition) {
         mspHelper.sendMotorMixer,
         mspHelper.sendTimerOutputModes,
         saveSettings,
+        validateOutputCapacity,
         mspHelper.sendTimerMotorProtocols,
         mspHelper.saveToEeprom
     ]);
     saveChainer.setExitPoint(reboot);
+
+    let capacityApiSupported = false;
+
+    function renderOutputCapacityWarning() {
+        const capacity = FC.OUTPUT_CAPACITY;
+        if (capacity) capacityApiSupported = true;
+        const $warning = $('#mixer-output-capacity-error');
+        $warning.toggle(Boolean(capacity?.invalid));
+        if (capacity?.invalid) $warning.text(i18n.getMessage('mixerOutputCapacityError', [
+            capacity.motorsRequired, capacity.motorsAvailable, capacity.servosRequired, capacity.servoCapacity]));
+    }
+
+    function validateOutputCapacity(next) {
+        mspHelper.loadOutputCapacity(function () {
+            if (GUI.active_tab !== mixerTab) return;
+            renderOutputCapacityWarning();
+            if (FC.OUTPUT_CAPACITY?.invalid) {
+                $('#mixer-output-capacity-error')[0]?.scrollIntoView({block:'center', behavior:'smooth'});
+                GUI.log($('#mixer-output-capacity-error').text());
+                return; // RAM may have changed; never commit an invalid setup to EEPROM.
+            }
+            if (capacityApiSupported && !FC.OUTPUT_CAPACITY) {
+                GUI.log(i18n.getMessage('mixerOutputCapacityReadFailed'));
+                return;
+            }
+            next(); // old firmware: preserve its existing save flow
+        });
+    }
 
     function saveSettings(onComplete) {
         Settings.saveInputs(onComplete);
@@ -232,6 +262,10 @@ mixerTab.initialize = function (callback, scrollPosition) {
             $('#function-' + i).html(outputMap[i - 1]);
         }
 
+        renderOutputCapacityWarning();
+        mspHelper.queryOutputCapacity(function () {
+            if (GUI.active_tab === mixerTab) renderOutputCapacityWarning();
+        });
         renderTimerProtocols(outputMap);
         motorPreviewOutputMap = outputMap;
         labelMotorNumbers();

@@ -326,3 +326,5 @@
 .mixer-table tbody tr.timer-mapped-rule > td { background: var(--mixer-timer-color); }
 
 .output-table .timer-group-heading select { display: block; margin: .3em auto; }
+
+.output-capacity-error { background: #ffe8e8; color: #9e1717; border: 1px solid #c83d3d; border-radius: .5em; margin: .7em; padding: .8em; font-weight: bold; }

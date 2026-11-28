@@ -45,3 +45,11 @@ export function summarizeTimerProtocols(records, globalProtocol, motorTimers) {
     const protocols = [...new Set([...motorTimers].map(timer => effectiveTimerProtocol(records.find(r => r.timer === Number(timer)), globalProtocol)))];
     return {mixed: protocols.length > 1, protocols};
 }
+
+// Capacity is computed by firmware from both stored/pending mixer profiles.
+export function parseOutputCapacity(data) {
+    if (!data || data.byteLength !== 6 || data.getUint8(0) !== 1) return null;
+    const [motorsRequired, motorsAvailable, servosRequired, servosAvailable, servoCapacity] = Array.from({length:5}, (_, i) => data.getUint8(i + 1));
+    return {motorsRequired, motorsAvailable, servosRequired, servosAvailable, servoCapacity,
+        invalid: motorsRequired > motorsAvailable || servosRequired > servoCapacity};
+}

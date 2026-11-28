@@ -11,7 +11,7 @@ import FC from './../fc';
 import { parseMultiMagPage } from '../multiMagTelemetry.js';
 import { parseMultiSensorInfo } from '../multiSensorInfo.js';
 import { parseMultiSensorTelemetry } from '../multiSensorTelemetry.js';
-import { parseTimerProtocols, encodeTimerProtocols } from '../timerMotorProtocols.js';
+import { parseTimerProtocols, encodeTimerProtocols, parseOutputCapacity } from '../timerMotorProtocols.js';
 import VTX from './../vtx';
 import mspQueue from './../serial_queue';
 
@@ -134,6 +134,9 @@ var mspHelper = (function () {
             colorCount,
             color;
         if (!dataHandler.unsupported || dataHandler.unsupported) switch (dataHandler.code) {
+            case MSPCodes.MSP2_INAV_OUTPUT_CAPACITY:
+                FC.OUTPUT_CAPACITY = dataHandler.unsupported ? null : parseOutputCapacity(data);
+                break;
             case MSPCodes.MSP2_INAV_TIMER_MOTOR_PROTOCOLS:
                 FC.TIMER_MOTOR_PROTOCOLS = dataHandler.unsupported ? null : parseTimerProtocols(data);
                 break;
@@ -3380,6 +3383,18 @@ var mspHelper = (function () {
 
     self.loadOutputMappingExt = function (callback) {
         MSP.send_message(MSPCodes.MSPV2_INAV_OUTPUT_MAPPING_EXT2, false, false, callback);
+    };
+
+    self.loadOutputCapacity = function(callback) {
+        FC.OUTPUT_CAPACITY = null;
+        MSP.send_message(MSPCodes.MSP2_INAV_OUTPUT_CAPACITY, false, false, callback);
+    };
+
+    self.queryOutputCapacity = function(callback) {
+        const timers = FC.OUTPUT_MAPPING.getUsedTimerIds();
+        const bytes = [1, timers.length];
+        for (const timer of timers) bytes.push(Number(timer), FC.OUTPUT_MAPPING.getTimerOverride(timer) || 0);
+        MSP.send_message(MSPCodes.MSP2_INAV_OUTPUT_CAPACITY, bytes, false, callback);
     };
 
     self.loadTimerMotorProtocols = function(callback) {

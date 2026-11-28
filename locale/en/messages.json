@@ -8179,5 +8179,7 @@
     "timerProtocolUnavailable": {"message": "Unavailable"},
     "timerProtocolHint": {"message": "Configured protocols take effect after Save and Reboot. Individual protocols are set in Mixer. Available choices describe timer capabilities; combined DMA/resource conflicts are checked by the firmware. V1 supports STANDARD with one DShot speed and does not support mixed reversible motors."},
     "timerProtocolReset": {"message": "Use the global protocol for all groups"},
-    "timerProtocolSaveFailed": {"message": "Timer protocols were not accepted. Check motor protocols, reversible mode and timer/DMA resources. Settings were not saved to EEPROM."}
+    "timerProtocolSaveFailed": {"message": "Timer protocols were not accepted. Check motor protocols, reversible mode and timer/DMA resources. Settings were not saved to EEPROM."},
+"mixerOutputCapacityError": {"message": "Output configuration error — motor outputs cannot start with this configuration. Both mixer profiles together require $1 motor outputs (available: $2) and $3 servo outputs (available: $4). Check rules in both profiles and timer roles. Profiles may differ, but their combined requirements must fit the available outputs. Changes are checked again before saving."},
+"mixerOutputCapacityReadFailed": {"message": "Could not verify output capacity. Configuration was not saved. Reconnect and try again."}
 }
