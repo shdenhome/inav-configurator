@@ -1,4 +1,13 @@
 {
+    "osdDjiDisarmDelay": {
+        "message": "DJI Air Unit Disarm Delay"
+    },
+    "osdDjiDisarmDelayUnit": {
+        "message": "sec"
+    },
+    "osdDjiDisarmDelayHelp": {
+        "message": "Delay reporting DISARMED on the dedicated DJI Native port after the flight controller disarms. Motor shutdown is immediate. Set to 0 to disable. The Air Unit may remain in high-power mode and overheat on the ground."
+    },
     "translation_version": {
         "message": "0"
     },
