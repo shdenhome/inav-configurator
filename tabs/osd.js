@@ -2940,9 +2940,10 @@ const analogVideoSystem = [0,1,2];  // indexes of AUTO, PAL, & NTSC
 OSD.GUI.updateDjiSettingsVisibility = function() {
     const hasNativePort = HARDWARE.capabilities.isDjiHdFpv;
     const delaySetting = $('#dji_disarm_delay_setting');
-    const hasDelaySetting = delaySetting.length > 0 && delaySetting.css('display') !== 'none';
+    const showDelay = HARDWARE.capabilities.isMspDisplay && Boolean($('#osd_dji_disarm_delay').data('setting-info'));
+    delaySetting.toggle(showDelay);
     $('#dji_legacy_settings').toggle(hasNativePort);
-    $('#dji_settings').toggle(hasNativePort || hasDelaySetting);
+    $('#dji_settings').toggle(hasNativePort || showDelay);
 };
 
 OSD.GUI.updateVideoMode = function() {
