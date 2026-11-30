@@ -4,7 +4,7 @@
 // result = if hex file is valid, result is an object
 //          if hex file wasn't valid (crc check failed on any of the lines), result will be false
 function read_hex_file(data) {
-    data = data.split("\n");
+    data = data.trim().split(/\r?\n/);
 
     // check if there is an empty line in the end of hex file, if there is, remove it
     if (data[data.length - 1] == "") {
@@ -24,6 +24,22 @@ function read_hex_file(data) {
     var next_address = 0;
 
     for (var i = 0; i < data.length && hexfile_valid; i++) {
+        // Validate every record, including address/EOF records, before parsing.
+        // The old data-only checksum allowed damaged headers and trailing junk.
+        const line = data[i];
+        if (result.end_of_file || !/^:[0-9a-f]+$/i.test(line) || line.length < 11 || line.length % 2 !== 1) {
+            hexfile_valid = false;
+            break;
+        }
+        const record = line.slice(1).match(/../g).map(byte => parseInt(byte, 16));
+        const type = record[3], count = record[0];
+        if (record.length !== count + 5 || (record.reduce((sum, byte) => sum + byte, 0) & 255) !== 0
+            || type > 5 || (type === 1 && count !== 0) || ([2,4].includes(type) && count !== 2)
+            || ([3,5].includes(type) && count !== 4) || (type !== 0 && (record[1] || record[2]))) {
+            hexfile_valid = false;
+            break;
+        }
+
         // each byte is represnted by two chars
         var byte_count = parseInt(data[i].substr(1, 2), 16);
         var address = parseInt(data[i].substr(3, 4), 16);
@@ -67,13 +83,13 @@ function read_hex_file(data) {
             case 0x02: // extended segment address record
                 // not implemented
                 if (parseInt(content, 16) != 0) { // ignore if segment is 0
-                    console.log('extended segment address record found - NOT IMPLEMENTED !!!');
+                    hexfile_valid = false; // unsupported address mode must not flash at the wrong base
                 }
                 break;
             case 0x03: // start segment address record
                 // not implemented
                 if (parseInt(content, 16) != 0) { // ignore if segment is 0
-                    console.log('start segment address record found - NOT IMPLEMENTED !!!');
+                    hexfile_valid = false;
                 }
                 break;
             case 0x04: // extended linear address record
