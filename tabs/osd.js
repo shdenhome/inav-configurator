@@ -2937,13 +2937,20 @@ OSD.GUI.checkAndProcessSymbolPosition = function(pos, charCode) {
 const mspVideoSystem = [1,3,4,5,6,7,8];   // indexes of PAL, HDZERO, DJIWTF, AVATAR, BF43COMPAT, BFHDCOMPAT & DJI_NATIVE
 const analogVideoSystem = [0,1,2];  // indexes of AUTO, PAL, & NTSC
 
+OSD.GUI.updateDjiSettingsVisibility = function() {
+    const hasNativePort = HARDWARE.capabilities.isDjiHdFpv;
+    const delaySetting = $('#dji_disarm_delay_setting');
+    const showDelay = HARDWARE.capabilities.isMspDisplay && Boolean($('#osd_dji_disarm_delay').data('setting-info'));
+    delaySetting.toggle(showDelay);
+    $('#dji_legacy_settings').toggle(hasNativePort);
+    $('#dji_settings').toggle(hasNativePort || showDelay);
+};
+
 OSD.GUI.updateVideoMode = function() {
     // video mode
     var $videoTypes = $('.video-types').empty();
 
-    if (!HARDWARE.capabilities.isDjiHdFpv) {
-        $('#dji_settings').hide();
-    }
+    OSD.GUI.updateDjiSettingsVisibility();
 
     if (HARDWARE.capabilities.isMspDisplay) {
         if (mspVideoSystem.includes(OSD.data.preferences.video_system) == false) {
@@ -3869,7 +3876,8 @@ osdTab.initialize = function (callback) {
     }
 
     HARDWARE.update(function () {
-        import('./osd.html?raw').then(({default: html}) => GUI.load(html, Settings.processHtml(function() {
+        import('./osd.html?raw').then(({default: html}) => GUI.load(html, Settings.processHtml(function(settingsPromise) {
+            settingsPromise.then(OSD.GUI.updateDjiSettingsVisibility);
             // translate to user-selected language
            i18n.localize();
 

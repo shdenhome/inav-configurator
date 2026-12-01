@@ -303,7 +303,7 @@
                     <div class="gui_box_titlebar">
                         <div class="spacer_box_title" data-i18n="osd_dji_HD_FPV"></div>
                     </div>
-                    <div class="spacer_box settings">
+                    <div class="spacer_box settings" id="dji_legacy_settings">
                         <label id="djiUnsupportedElements">
                            <span data-i18n="osd_dji_hide_unsupported"></span>
                         </label>
@@ -334,6 +334,13 @@
                         <label for="cn_alternating_duration">
                             <input id="cn_alternating_duration" data-setting="dji_cn_alternating_duration" data-setting-multiplier="1" type="number" data-step="1"></input>
                             <span data-i18n="osd_dji_cn_alternating_duration"></span>
+                        </label>
+                    </div>
+                    <div class="spacer_box settings setting-container" id="dji_disarm_delay_setting" style="display: none">
+                        <div for="osd_dji_disarm_delay" class="helpicon cf_tip" data-i18n_title="osdDjiDisarmDelayHelp"></div>
+                        <label for="osd_dji_disarm_delay">
+                            <input id="osd_dji_disarm_delay" data-setting="osd_dji_disarm_delay" data-unit="sec" type="number" min="0" max="60" step="1" data-step="1" />
+                            <span data-i18n="osdDjiDisarmDelay"></span>
                         </label>
                     </div>
                 </div>

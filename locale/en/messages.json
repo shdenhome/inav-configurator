@@ -1,4 +1,10 @@
 {
+    "osdDjiDisarmDelay": {
+        "message": "DJI Air Unit Disarm Delay"
+    },
+    "osdDjiDisarmDelayHelp": {
+        "message": "Delay reporting DISARMED on the dedicated MSP DisplayPort port. Enable only for DJI video units. Motors stop immediately. Set to 0 to disable. The Air Unit may remain in high-power mode and overheat on the ground."
+    },
     "translation_version": {
         "message": "0"
     },
