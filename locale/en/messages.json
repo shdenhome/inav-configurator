@@ -1,4 +1,40 @@
 {
+    "tabI2cAddresses": {"message": "I2C addresses"},
+    "i2cManualAddress": {"message": "Address changed manually"},
+    "i2cManualNotDetected": {"message": "Device not detected at the configured address. You can restore the default address."},
+
+    "i2cEditAddress": {"message": "Change address"},
+    "i2cDetectedTitle": {
+        "message": "I²C devices"
+    },
+    "i2cShowSupported": {
+        "message": "Supported devices"
+    },
+    "i2cHideSupported": {
+        "message": "Hide supported devices"
+    },
+    "i2cSupportedTitle": {
+        "message": "Supported device catalog"
+    },
+    "i2cSupportedHelp": {
+        "message": "These are supported driver configurations, not detected hardware. Address overrides remain available only for approved drivers."
+    },
+    "i2cDetectedHelp": {
+        "message": "Devices detected during INAV startup."
+    },
+    "i2cDetectedEmpty": {
+        "message": "No I²C devices have been reported by the enabled drivers. Disabled devices and unsupported models are not scanned."
+    },
+    "i2cDiscoveryRecovery": {
+        "message": "Sensor detection does not run in recovery mode. Restore DEFAULT and restart to detect devices."
+    },
+    "i2cDiscoveryLegacy": {
+        "message": "This firmware does not provide the complete detected-device list. Only detections reported in the address catalog can be shown."
+    },
+    "i2cDetected": {
+        "message": "Detected at startup"
+    },
+
     "osdDjiDisarmDelay": {
         "message": "DJI Air Unit Disarm Delay"
     },
@@ -1009,6 +1045,18 @@
     },
     "initialSetupSettingsRestored": {
         "message": "Settings restored to <strong>default</strong>"
+    },
+    "initialSetupResetRejected": {
+        "message": "The settings reset was refused. Reconnect and verify the controller settings."
+    },
+    "initialSetupResetUnconfirmed": {
+        "message": "The settings reset could not be confirmed. Reconnect and verify the controller settings."
+    },
+    "initialSetupRebootRejected": {
+        "message": "The reboot request was refused. Restart the controller to apply the restored settings."
+    },
+    "initialSetupRebootUnconfirmed": {
+        "message": "The reboot could not be confirmed. Reconnect and verify the controller settings."
     },
     "initialSetupEepromSaved": {
         "message": "EEPROM <span style=\"color: #37a8db\">saved</span>: Setup"
@@ -8193,5 +8241,287 @@
     "firmwareDropLoaded": {"message": "Loaded firmware: $1 ($2 bytes). Press Flash Firmware to start programming."},
     "firmwareDropExtension": {"message": "Select one firmware file with the .hex extension."},
     "firmwareDropOneFile": {"message": "Drop exactly one firmware file, not a folder or multiple files."},
-    "firmwareDropReadError": {"message": "Could not read the firmware file. Select it again and check file access."}
+    "firmwareDropReadError": {"message": "Could not read the firmware file. Select it again and check file access."},
+    "i2cTitle": {
+        "message": "I²C device addresses"
+    },
+    "i2cRefresh": {
+        "message": "Refresh"
+    },
+    "i2cResetAll": {
+        "message": "Reset all addresses to default"
+    },
+    "i2cSave": {
+        "message": "Save and reboot"
+    },
+    "i2cRecover": {
+        "message": "Restore DEFAULT and reboot"
+    },
+    "i2cEndpoint": {
+        "message": "Device / stable ID"
+    },
+    "i2cBus": {
+        "message": "Bus"
+    },
+    "i2cDefaults": {
+        "message": "Default addresses"
+    },
+    "i2cConfigured": {
+        "message": "Override"
+    },
+    "i2cResolved": {
+        "message": "Address after applying"
+    },
+    "i2cActual": {
+        "message": "Active address"
+    },
+    "i2cReason": {
+        "message": "Restriction"
+    },
+    "i2cPending": {
+        "message": "Pending address"
+    },
+    "i2cUnknown": {
+        "message": "Unknown"
+    },
+    "i2cFailed": {
+        "message": "I²C operation failed or outcome unknown. Reconnect and read the FC before retrying"
+    },
+    "i2cDraft": {
+        "message": "Addresses changed. Click “Save and reboot” to apply the settings."
+    },
+    "i2cInvalidAddress": {
+        "message": "Enter DEFAULT or a 7-bit HEX address 0x08–0x77"
+    },
+    "i2cConfirmReset": {
+        "message": "Reset the selected address(es) to DEFAULT in the draft?"
+    },
+    "i2cConfirmSave": {
+        "message": "Save the complete I²C address candidate and all current FC settings to EEPROM, then reboot? This does not reprogram sensor hardware."
+    },
+    "i2cConfirmRecover": {
+        "message": "Recover the quarantined I²C registry to DEFAULT, persist all FC settings, and reboot?"
+    },
+    "i2cHelp": {
+        "message": "Addresses apply after saving and rebooting. The sensor or hub must respond at the specified address. Recalibrate a compass after changing its address."
+    },
+    "i2cRecoveryHelp": {
+        "message": "I²C configuration is quarantined. Normal sensor and motor commands are disabled. Restore DEFAULT explicitly below. Recovery CLI: help, status, i2c_device list, i2c_device recover, reboot."
+    },
+    "i2cSavedReboot": {
+        "message": "FC verified persistence; reboot required to apply addresses"
+    },
+    "i2cRebootRejected": {
+        "message": "The reboot request was refused"
+    },
+    "i2cRebootUnknown": {
+        "message": "The controller did not confirm the reboot request."
+    },
+    "i2cReason0": {
+        "message": "—"
+    },
+    "i2cReason1": {
+        "message": "Critical sensor"
+    },
+    "i2cReason2": {
+        "message": "Unaudited access path"
+    },
+    "i2cReason3": {
+        "message": "Select an explicitly supported driver and mode"
+    },
+    "i2cReason4": {
+        "message": "Default address list exceeds protocol limit"
+    },
+    "i2cReason5": {
+        "message": "Unsupported"
+    },
+    "i2cReason6": {
+        "message": "Owned by legacy battery settings"
+    },
+    "i2cReason7": {
+        "message": "Calibration binding requires review"
+    },
+    "i2cReason8": {
+        "message": "Quarantined registry"
+    },
+    "i2cReason9": {
+        "message": "Unverified identity"
+    },
+    "i2cReason10": {
+        "message": "Endpoint evidence pending"
+    },
+    "i2cReason11": {
+        "message": "Manufacturer variant unverified"
+    },
+    "i2cReason12": {
+        "message": "Special probe and identity"
+    },
+    "i2cReason13": {
+        "message": "Source registration defect"
+    },
+    "i2cReason14": {
+        "message": "Unreachable instance"
+    },
+    "i2cReason15": {
+        "message": "Target manifest unverified"
+    },
+    "i2cReason16": {
+        "message": "Unresolved reservations"
+    },
+    "i2cReason17": {
+        "message": "Outside FC I²C"
+    },
+    "i2cReason18": {
+        "message": "Invalid bus or instance"
+    },
+    "i2cReason19": {
+        "message": "Duplicate key"
+    },
+    "i2cReason20": {
+        "message": "Capacity exceeded"
+    },
+    "i2cReason21": {
+        "message": "Address conflict"
+    },
+    "i2cReason22": {
+        "message": "Stale manifest"
+    },
+    "i2cReason23": {
+        "message": "Invalid global storage"
+    },
+    "i2cReason24": {
+        "message": "Malformed registry"
+    },
+    "i2cReason25": {
+        "message": "Duplicate registry"
+    },
+    "i2cReason26": {
+        "message": "Unsupported registry schema"
+    },
+    "i2cReason27": {
+        "message": "Registry integrity failed"
+    },
+    "i2cReason28": {
+        "message": "Invalid registry entry"
+    },
+    "i2cReason29": {
+        "message": "Persistence verification failed"
+    },
+    "i2cReason30": {
+        "message": "Recovery required"
+    },
+    "i2cReason31": {
+        "message": "Recovery unavailable"
+    },
+    "i2cReason32": {
+        "message": "Invalid address"
+    },
+    "i2cReconnectRequired": {
+        "message": "Disconnect and reconnect the controller to read and verify its current state."
+    },
+    "i2cState": {
+        "message": "State"
+    },
+    "i2cState0": {
+        "message": "Not initialized"
+    },
+    "i2cState1": {
+        "message": "Initialized"
+    },
+    "i2cState2": {
+        "message": "Initialization failed"
+    },
+    "i2cState3": {
+        "message": "Unavailable"
+    },
+    "i2cState4": {
+        "message": "Read-only"
+    },
+    "i2cStatus1": {
+        "message": "Unsupported data version"
+    },
+    "i2cStatus2": {
+        "message": "Invalid message length"
+    },
+    "i2cStatus3": {
+        "message": "Invalid configuration value"
+    },
+    "i2cStatus4": {
+        "message": "Unknown device"
+    },
+    "i2cStatus5": {
+        "message": "This device is read-only"
+    },
+    "i2cStatus6": {
+        "message": "I2C address conflict"
+    },
+    "i2cStatus7": {
+        "message": "An explicit driver selection is required"
+    },
+    "i2cStatus8": {
+        "message": "The controller is armed; the change was rejected"
+    },
+    "i2cStatus9": {
+        "message": "The registry is busy"
+    },
+    "i2cStatus10": {
+        "message": "Configuration changed; read it again"
+    },
+    "i2cStatus11": {
+        "message": "Device catalog changed; reconnect"
+    },
+    "i2cStatus12": {
+        "message": "The connection session expired"
+    },
+    "i2cStatus13": {
+        "message": "Invalid page or chunk offset"
+    },
+    "i2cStatus14": {
+        "message": "The complete configuration was not received"
+    },
+    "i2cStatus15": {
+        "message": "Registry capacity exceeded"
+    },
+    "i2cStatus16": {
+        "message": "Transaction does not match"
+    },
+    "i2cStatus17": {
+        "message": "Transaction expired"
+    },
+    "i2cStatus18": {
+        "message": "Configuration validation failed"
+    },
+    "i2cStatus19": {
+        "message": "Saving could not be verified"
+    },
+    "i2cStatus20": {
+        "message": "Reboot is required"
+    },
+    "i2cStatus21": {
+        "message": "Unsupported operation"
+    },
+    "i2cCommunicationError": {
+        "message": "Could not verify the controller response"
+    },
+    "i2cDevice": {
+        "message": "Device"
+    },
+    "i2cAddress": {
+        "message": "Address"
+    },
+    "i2cDetails": {
+        "message": "Details"
+    },
+    "i2cStableId": {
+        "message": "Device ID"
+    },
+    "i2cDefaultButton": {
+        "message": "Default"
+    },
+    "i2cDefaultAddress": {
+        "message": "Default address"
+    },
+    "i2cRecoveryTitle": {
+        "message": "I²C address recovery"
+    }
 }

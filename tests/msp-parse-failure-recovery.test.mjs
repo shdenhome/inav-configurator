@@ -327,6 +327,7 @@ test('a parser that throws must still complete the request', async () => {
 
     assert.notEqual(response, null, 'the waiting tab must still get its callback, or it hangs forever');
     assert.equal(response.command, MSPCodes.MSP_LOOP_TIME);
+    assert.ok(response.error instanceof Error);
     assert.ok(
         MSP.parseFailures.has(MSPCodes.MSP_LOOP_TIME),
         'the failure must be recorded, or half-parsed state could still be written back'
@@ -342,6 +343,37 @@ test('a parser that throws must still complete the request', async () => {
 
     await wait(60);
     assert.equal(handler.entry.timerFired, false, 'the response timeout must have been cleared');
+});
+
+test('empty MSP reboot responses preserve the distinction between ACK, refusal and request echo', () => {
+    const code = MSPCodes.MSP_SET_REBOOT;
+    for (const [direction, response, unsupported] of [['>', true, false], ['!', false, true], ['<', false, false]]) {
+        let received;
+        const handler = makeDataHandler(code, [], result => { received = result; });
+        MSP.putCallback(handler.entry);
+        const frame = Uint8Array.of(36, 77, direction.charCodeAt(0), 0, code, code);
+        MSP.read({data: frame.buffer});
+        assert.equal(received.command, code);
+        assert.equal(received.data.byteLength, 0);
+        assert.equal(received.response, response);
+        assert.equal(received.unsupported, unsupported);
+        assert.equal(received.error, undefined);
+    }
+});
+
+test('single-attempt I2C reboot opts out of both MSP retry paths', () => {
+    const enqueue = MSP._enqueue;
+    const requests = [];
+    MSP._enqueue = message => requests.push(message);
+    try {
+        MSP.send_message(MSPCodes.MSP_SET_REBOOT, [], false, () => {}, undefined, {singleAttempt: true});
+        MSP.send_message(MSPCodes.MSP_SET_REBOOT, [], false, () => {});
+        assert.equal(requests[0].retryCounter, 0);
+        assert.equal(requests[0].putRetries, 0);
+        assert.equal(requests[1].retryCounter, 10);
+    } finally {
+        MSP._enqueue = enqueue;
+    }
 });
 
 test('a throwing processData must not leave the MSP queue hard-locked', async () => {

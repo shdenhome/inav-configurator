@@ -30,6 +30,7 @@ var GUI_control = function () {
         'cli',
         'configuration',
         'gps',
+        'i2c_addresses',
         'dronecan',
         'magnetometer',
         'led_strip',

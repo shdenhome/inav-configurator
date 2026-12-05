@@ -1,6 +1,8 @@
 'use strict';
 
 var MSPCodes = {
+    MSP2_INAV_I2C_DEVICES: 0x2250,
+    MSP2_INAV_SET_I2C_DEVICES: 0x2251,
     MSP_API_VERSION:            1,
     MSP_FC_VARIANT:             2,
     MSP_FC_VERSION:             3,

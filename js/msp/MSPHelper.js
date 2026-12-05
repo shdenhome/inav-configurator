@@ -104,9 +104,11 @@ var mspHelper = (function () {
      * @param {MSP} dataHandler
      */
     self.handleResponse = function (dataHandler) {
+        let parseError;
         try {
             self.processData(dataHandler);
         } catch (error) {
+            parseError = error;
             console.error('Failed to parse MSP code 0x' + dataHandler.code.toString(16) + ':', error);
 
             // Half this message landed in FC state - refuse the writes handing it back.
@@ -116,7 +118,7 @@ var mspHelper = (function () {
             }
         }
 
-        completeRequest(dataHandler, new DataView(dataHandler.message_buffer, 0));
+        completeRequest(dataHandler, new DataView(dataHandler.message_buffer, 0), parseError);
     };
 
     /**
@@ -882,7 +884,7 @@ var mspHelper = (function () {
                 break;
 
             case MSPCodes.MSP_SET_REBOOT:
-                console.log('Reboot request accepted');
+                if (!dataHandler.unsupported && dataHandler.message_direction === 1 && data.byteLength === 0) console.log('Reboot request accepted');
                 break;
 
             //
@@ -2046,6 +2048,11 @@ var mspHelper = (function () {
             case MSPCodes.MSP2_INAV_ESC_SRXL2_CALIBRATE:
                 break;
 
+            case MSPCodes.MSP2_INAV_I2C_DEVICES:
+            case MSPCodes.MSP2_INAV_SET_I2C_DEVICES:
+                // Raw, operation/session-bound strict decoding is owned by I2cDeviceClient.
+                break;
+
             default:
                 console.log('Unknown code detected: 0x' + dataHandler.code.toString(16));
         } else {
@@ -2053,7 +2060,7 @@ var mspHelper = (function () {
         }
     };
 
-    var completeRequest = function (dataHandler, data) {
+    var completeRequest = function (dataHandler, data, parseError) {
         // trigger callbacks, cleanup/remove callback after trigger
         for (let i = dataHandler.callbacks.length - 1; i >= 0; i--) { // iterating in reverse because we use .splice which modifies array length
             if (i < dataHandler.callbacks.length) {
@@ -2085,7 +2092,14 @@ var mspHelper = (function () {
 
                     // fire callback
                     if (callback) {
-                        callback({ 'command': dataHandler.code, 'data': data, 'length': dataHandler.message_length_expected });
+                        callback({
+                            command: dataHandler.code,
+                            data,
+                            length: dataHandler.message_length_expected,
+                            unsupported: !!dataHandler.unsupported,
+                            response: dataHandler.message_direction === 1,
+                            error: parseError,
+                        });
                     }
                     break;
                 }

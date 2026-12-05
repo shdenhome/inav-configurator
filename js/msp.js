@@ -226,6 +226,7 @@ var MSP = {
                 case this.decoder_states.DIRECTION_V1: // direction (should be >)
                 case this.decoder_states.DIRECTION_V2:
                     this.unsupported = 0;
+                    this.message_direction = 0;
                     switch (data[i]) {
                         case this.symbols.FROM_MWC:
                             this.message_direction = 1;
@@ -402,7 +403,7 @@ var MSP = {
         }
     },
 
-    send_message(code, data, callback_sent, callback_msp, protocolVersion) {
+    send_message(code, data, callback_sent, callback_msp, protocolVersion, {singleAttempt=false}={}) {
         // No callback on a refusal: save chains ignore its argument, so calling it
         // would run the EEPROM write and reboot as if the settings had been stored.
         if (this.refuseBlockedWrite(code)) {
@@ -469,14 +470,15 @@ var MSP = {
 
         var message = new MspMessageClass();
         message.code = code;
+        message.connectionGeneration = this.connectionGeneration;
         message.messageBody = buffer;
         message.onFinish = callback_msp;
         message.onSend = callback_sent;
-
-        /*
-         * In case of MSP_REBOOT special procedure is required
-         */
-        if (code == MSPCodes.MSP_SET_REBOOT || code == MSPCodes.MSP_EEPROM_WRITE) {
+        if (singleAttempt || code === MSPCodes.MSP2_INAV_I2C_DEVICES || code === MSPCodes.MSP2_INAV_SET_I2C_DEVICES) {
+            message.retryCounter = 0;
+            message.putRetries = 0;
+        } else if (code == MSPCodes.MSP_SET_REBOOT || code == MSPCodes.MSP_EEPROM_WRITE) {
+            // Legacy reboot and EEPROM callers retain their retry policy.
             message.retryCounter = 10;
         }
 
@@ -499,6 +501,10 @@ var MSP = {
         // stream instead of being MSP-parsed, regardless of which attempt
         // this is. Give up rather than retry once that's happened - same as
         // exhausting putRetries.
+        if (message.connectionGeneration !== this.connectionGeneration) {
+            if (message.onFinish) message.onFinish(false);
+            return;
+        }
         if (!CONFIGURATOR.cliActive && mspQueue.put(message)) {
             return;
         }

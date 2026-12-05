@@ -35,6 +35,7 @@
 @import 'tabs/programming.css';
 @import 'tabs/receiver.css';
 @import 'tabs/sensors.css';
+@import 'tabs/i2c_addresses.css';
 @import 'tabs/setup.css';
 @import 'tabs/sitl.css';
 @import 'tabs/map_generator.css';

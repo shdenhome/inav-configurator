@@ -1,6 +1,7 @@
 'use strict';
 
 import semver from 'semver';
+import {preflightI2cRecovery, showI2cRecovery} from './i2cDevices.js';
 
 import GUI from './gui';
 import MSP from './msp';
@@ -470,7 +471,18 @@ var SerialBackend = (function () {
 
                 MSP.send_message(MSPCodes.MSP_FC_VARIANT, false, false, function () {
                     if (FC.CONFIG.flightControllerIdentifier == 'INAV') {
-                        MSP.send_message(MSPCodes.MSP_FC_VERSION, false, false, function () {
+                        MSP.send_message(MSPCodes.MSP_FC_VERSION, false, false, async function () {
+                            const epoch = MSP.connectionGeneration;
+                            const recovery = await preflightI2cRecovery();
+                            if (epoch !== MSP.connectionGeneration) return;
+                            if (recovery) {
+                                timeout.remove('connecting');
+                                CONFIGURATOR.connectionValid = true;
+                                $('#connectbutton a.connect_state').text(i18n.getMessage('disconnect')).addClass('active');
+                                $('#connectbutton a.connect').addClass('active');
+                                showI2cRecovery();
+                                return;
+                            }
 
                             GUI.log(i18n.getMessage('fcInfoReceived', [FC.CONFIG.flightControllerIdentifier, FC.CONFIG.flightControllerVersion]));
                             if (semver.gte(FC.CONFIG.flightControllerVersion, CONFIGURATOR.minfirmwareVersionAccepted) && semver.lt(FC.CONFIG.flightControllerVersion, CONFIGURATOR.maxFirmwareVersionAccepted)) {

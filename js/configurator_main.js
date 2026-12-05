@@ -40,6 +40,7 @@ import configurationTab from './../tabs/configuration';
 import pidTuningTab from './../tabs/pid_tuning';
 import receiverTab from './../tabs/receiver';
 import gpsTab from './../tabs/gps';
+import i2cAddressesTab from './../tabs/i2c_addresses';
 import dronecanTab from './../tabs/dronecan';
 import magnetometerTab from './../tabs/magnetometer';
 import missionControlTab from './../tabs/mission_control';
@@ -386,6 +387,9 @@ $(function() {
                             break;
                         case 'gps':
                             gpsTab.initialize(content_ready);
+                            break;
+                        case 'i2c_addresses':
+                            i2cAddressesTab.initialize(content_ready);
                             break;
                          case 'dronecan':
                               dronecanTab.initialize(content_ready);

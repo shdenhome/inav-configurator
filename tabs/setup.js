@@ -21,6 +21,52 @@ const setupTab = {
     yaw_fix: 0.0
 };
 
+function sendSetupCommand(code) {
+    return new Promise(resolve => {
+        const epoch = MSP.connectionGeneration;
+        const timer = setTimeout(() => resolve('unconfirmed'), 6000);
+        const complete = result => {
+            clearTimeout(timer);
+            if (MSP.connectionGeneration !== epoch) {
+                resolve('unconfirmed');
+            } else if (result === false || (result?.command === code && result.unsupported === true)) {
+                resolve('rejected');
+            } else if (result?.command === code && result.response === true && !result.unsupported && !result.error && result.data?.byteLength === 0) {
+                resolve('ack');
+            } else {
+                resolve('unconfirmed');
+            }
+        };
+        try {
+            const accepted = MSP.send_message(code, false, false, complete, undefined, { singleAttempt: true });
+            if (!accepted) complete(false);
+        } catch {
+            complete();
+        }
+    });
+}
+
+export async function restoreSetupDefaults() {
+    const epoch = MSP.connectionGeneration;
+    const reset = await sendSetupCommand(MSPCodes.MSP_RESET_CONF);
+    if (reset !== 'ack' || MSP.connectionGeneration !== epoch) {
+        GUI.log(i18n.getMessage(reset === 'rejected' ? 'initialSetupResetRejected' : 'initialSetupResetUnconfirmed'));
+        return;
+    }
+
+    GUI.log(i18n.getMessage('initialSetupSettingsRestored'));
+    const reboot = await sendSetupCommand(MSPCodes.MSP_SET_REBOOT);
+    if (reboot !== 'ack' || MSP.connectionGeneration !== epoch) {
+        GUI.log(i18n.getMessage(reboot === 'rejected' ? 'initialSetupRebootRejected' : 'initialSetupRebootUnconfirmed'));
+        return;
+    }
+
+    GUI.tab_switch_cleanup(() => {
+        GUI.log(i18n.getMessage('deviceRebooting'));
+        GUI.handleReconnect();
+    });
+}
+
 setupTab.initialize = function (callback) {
     var self = this;
 
@@ -91,19 +137,18 @@ setupTab.initialize = function (callback) {
 
         initializeInstruments();
 
+        let resetInProgress = false;
         $('a.resetSettings').on('click', async function () {
-            if (await dialog.confirm(i18n.getMessage('confirm_reset_settings'))) {
-                interval.remove('global_data_refresh');
-                MSP.send_message(MSPCodes.MSP_RESET_CONF, false, false, function () {
-                    GUI.log(i18n.getMessage('initialSetupSettingsRestored'));
-    
-                    GUI.tab_switch_cleanup(function () {
-                        MSP.send_message(MSPCodes.MSP_SET_REBOOT, false, false, function() {
-                            GUI.log(i18n.getMessage('deviceRebooting'));
-                            GUI.handleReconnect();
-                        });
-                    });
-                });
+            if (resetInProgress) return;
+            resetInProgress = true;
+            const epoch = MSP.connectionGeneration;
+            try {
+                const confirmed = await dialog.confirm(i18n.getMessage('confirm_reset_settings'));
+                if (confirmed && GUI.active_tab === self && MSP.connectionGeneration === epoch) {
+                    await restoreSetupDefaults();
+                }
+            } finally {
+                resetInProgress = false;
             }
         });
 

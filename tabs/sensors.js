@@ -212,7 +212,7 @@ sensorsTab.initialize = function (callback) {
     }
     const loadSensorsHtml = () => import('./sensors.html?raw').then(({default: html}) => GUI.load(html, function load_html() {
         // translate to user-selected language
-       i18n.localize();;
+       i18n.localize();
 
         // disable graphs for sensors that are missing
         var checkboxes = $('.tab-sensors .info .checkboxes input');

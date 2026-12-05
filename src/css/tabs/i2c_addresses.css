@@ -1,0 +1,56 @@
+.i2c-device-panel > summary.gui_box_titlebar {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0;
+    cursor: pointer;
+    height: auto;
+    min-height: 2em;
+}
+.i2c-device-panel > summary::before {
+    content: "▸";
+    margin-left: .75em;
+}
+.i2c-device-panel[open] > summary::before { content: "▾"; }
+.i2c-device-panel > summary::-webkit-details-marker { display: none; }
+.i2c-device-panel > summary .spacer_box_title { padding: .35em .6em; margin: 0; }
+.i2c-editor { padding: 1em; }
+.i2c-help { margin-bottom: 1em; line-height: 1.5; }
+.i2c-table-scroll { overflow: auto; max-height: 36em; border: 1px solid #ccc; border-radius: 3px; }
+.i2c-device-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.i2c-device-table th, .i2c-device-table td { padding: .7em .8em; text-align: left; vertical-align: top; }
+.i2c-device-table thead th { background: #e4e4e4; border-bottom: 1px solid #ccc; position: sticky; top: 0; z-index: 1; }
+.i2c-device-table tbody tr:nth-child(odd) { background: #fff; }
+.i2c-device-table tbody tr:nth-child(even) { background: #f1f1f1; }
+.i2c-device-table tbody tr + tr td { border-top: 1px solid #ddd; }
+.i2c-device-table [data-field="bus"], .i2c-actual-address { white-space: nowrap; }
+.i2c-device-name { display: block; font-weight: normal; font-family: 'open_sanssemibold', Arial, serif; }
+.i2c-device-details { margin-top: .25em; color: #777; }
+.i2c-device-details summary { cursor: pointer; list-style: disclosure-closed; }
+.i2c-device-details[open] summary { list-style: disclosure-open; }
+.i2c-device-details dl { margin-top: .5em; line-height: 1.5; }
+.i2c-device-details dt { font-weight: bold; }
+.i2c-device-details dd { margin: 0 0 .4em; overflow-wrap: anywhere; }
+.i2c-address-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .5em; }
+.i2c-address-input, .i2c-address-readonly {
+    box-sizing: border-box;
+    width: 11ch;
+    padding: .35em .5em;
+    border: 1px solid #bbb;
+    border-radius: 3px;
+    font: inherit;
+    line-height: 1.4;
+}
+.i2c-address-input { background: #fff; color: #303030; }
+.i2c-address-input:focus { border-color: #37a8db; box-shadow: 0 0 0 1px #37a8db; }
+.i2c-address-readonly, .i2c-address-input:disabled { display: inline-block; background: #e9e9e9; color: #777; }
+.i2c-address-input[aria-invalid="true"] { border-color: #c33; box-shadow: 0 0 0 1px #c33; }
+.i2c-field-note { display: block; margin-top: .3em; color: #777; font-size: 1em; line-height: 1.4; }
+.i2c-editor .modal__button { margin: 0; padding: .5em .8em; }
+.i2c-editor .default_btn { display: flex; align-items: center; flex-wrap: wrap; gap: .6em; float: none; margin-top: 1em; }
+.i2c-editor .i2c-save { margin-left: auto; }
+.i2c-editor button:disabled { border-color: #ccc; color: #999; background: #eee; cursor: default; }
+.i2c-status { margin-top: .8em; line-height: 1.5; color: #555; }
+.i2c-status:empty { display: none; }
+
+.i2c-editor h3 { margin: .7em 0; font-family: 'open_sanssemibold', Arial, serif; }
+.i2c-catalog-toggle { margin-bottom: .7em; }
