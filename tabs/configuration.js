@@ -378,7 +378,9 @@ configurationTab.initialize = function (callback, scrollPosition) {
 
         if (FC.BATTERY2.config_supported) {
             $('.battery2-section').prop('hidden', false);
-            const supportsBattery2Adc = FC.CONFIG.target === 'MATEKH743';
+            // Older H743 firmware supports battery 2 ADC without advertising bit 3.
+            const supportsBattery2Adc = Boolean(FC.CONFIG.capabilities & (1 << 3))
+                || ['MATEKH743', 'MATEKH743HD'].includes(FC.CONFIG.target);
             $('#battery2-voltage-sensor option[value="2"], #battery2-current-sensor option[value="2"]').prop('hidden', !supportsBattery2Adc);
             const config = FC.BATTERY2.config;
             $('#battery2-voltage-scale').val(config.voltage_scale);
@@ -397,10 +399,11 @@ configurationTab.initialize = function (callback, scrollPosition) {
             $('#battery2-cell-critical').val((config.cell_critical / 100).toFixed(2));
             $('#battery2-voltage-enabled, #battery2-current-enabled').on('change', updateBattery2SettingsVisibility);
             $('#battery2-voltage-sensor').on('change', function () {
+                const adcDefaultScale = FC.CONFIG.target === 'MATEKF765' ? 1100 : 2100;
                 const voltageScale = parseInt($('#battery2-voltage-scale').val(), 10);
                 if ($(this).val() === '2' && voltageScale === 1000) {
-                    $('#battery2-voltage-scale').val(2100);
-                } else if ($(this).val() === '0' && voltageScale === 2100) {
+                    $('#battery2-voltage-scale').val(adcDefaultScale);
+                } else if ($(this).val() === '0' && voltageScale === adcDefaultScale) {
                     $('#battery2-voltage-scale').val(1000);
                 }
                 updateBattery2SettingsVisibility();
